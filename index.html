@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Fun, interactive learning games for kids: Number Line Explorer and Solar System Explorer." />
+    <title>Kids Learning Hub</title>
+    <style>
+      :root {
+        --bg-top: #eef6ff;
+        --bg-bottom: #fff6e8;
+        --ink: #1e293b;
+        --muted: #526075;
+        --card-bg: #ffffff;
+        --shadow: 0 12px 30px rgba(30, 41, 59, 0.08);
+        --shadow-hover: 0 18px 36px rgba(30, 41, 59, 0.14);
+        --radius: 24px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        line-height: 1.5;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: clamp(2rem, 5vw, 4rem) 1.25rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+      }
+
+      .eyebrow {
+        display: inline-block;
+        margin: 0 0 0.75rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(59, 130, 246, 0.12);
+        color: #1d4ed8;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.02em;
+      }
+
+      h1 {
+        margin: 0 0 0.6rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 0 auto;
+        max-width: 46ch;
+        font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+        gap: 1.5rem;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.75rem;
+        border-radius: var(--radius);
+        background: var(--card-bg);
+        color: inherit;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+        border: 3px solid transparent;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      }
+
+      .card:hover,
+      .card:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-hover);
+      }
+
+      .card:focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 4px;
+      }
+
+      .card-math {
+        border-color: rgba(14, 165, 233, 0.22);
+      }
+
+      .card-math:hover,
+      .card-math:focus-visible {
+        border-color: #0ea5e9;
+      }
+
+      .card-space {
+        background: linear-gradient(155deg, #10193d 0%, #1d2c63 100%);
+        color: #f8fafc;
+        border-color: rgba(129, 140, 248, 0.35);
+      }
+
+      .card-space:hover,
+      .card-space:focus-visible {
+        border-color: #a5b4fc;
+      }
+
+      .icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        font-size: 2rem;
+      }
+
+      .card-math .icon {
+        background: #e0f2fe;
+      }
+
+      .card-space .icon {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .card-space p {
+        color: #cbd5e1;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        align-self: flex-start;
+        padding: 0.55rem 1.1rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .card-math .cta {
+        background: #0284c7;
+        color: #ffffff;
+      }
+
+      .card-space .cta {
+        background: #fbbf24;
+        color: #1e293b;
+      }
+
+      footer {
+        text-align: center;
+        padding: 1.25rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
+        .card:hover,
+        .card:focus-visible {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="eyebrow">Play &amp; Learn</p>
+        <h1>Kids Learning Hub</h1>
+        <p class="subtitle">Pick an adventure below to practice math or explore outer space!</p>
+      </header>
+
+      <section class="grid" aria-label="Learning apps">
+        <a class="card card-math" href="./number_line/">
+          <div class="icon" aria-hidden="true">🔢</div>
+          <h2>Number Line Explorer</h2>
+          <p>Hop along the 0–10 number line, build math sentences for more than (+) and less than (−), and earn stars.</p>
+          <span class="cta">Play Math Game →</span>
+        </a>
+
+        <a class="card card-space" href="./solar_system/">
+          <div class="icon" aria-hidden="true">🚀</div>
+          <h2>Solar System Explorer</h2>
+          <p>Tap planets, the Sun, and the Moon to hear fun facts, switch between views, and play the Guess Who quiz.</p>
+          <span class="cta">Explore Space →</span>
+        </a>
+      </section>
+    </main>
+
+    <footer>Made for curious young minds.</footer>
+  </body>
+</html>

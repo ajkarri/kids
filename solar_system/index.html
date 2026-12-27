@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="An interactive, kid-friendly Solar System explorer with audio narration, fun facts, and a guessing game.">
+  <meta name="theme-color" content="#0b1230">
+  <title>Solar System Explorer for Kids</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="starfield-bg" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🚀</span>
+        <div class="brand-text">
+          <h1>Solar System Explorer</h1>
+          <p class="brand-subtitle">Tap any planet, Sun, or Moon to hear &amp; learn!</p>
+        </div>
+      </div>
+      <div class="progress-pill" id="progress-pill" aria-live="polite">
+        <span aria-hidden="true">⭐</span>
+        <span id="progress-text">0 / 10 Explored</span>
+      </div>
+    </div>
+
+    <div class="controls-bar" role="toolbar" aria-label="Explorer controls">
+      <button type="button" class="ctrl-btn" id="btn-view-toggle" aria-pressed="false" title="Switch between Orbit Map and Planet Line-Up">
+        <span class="btn-icon" aria-hidden="true">📏</span>
+        <span class="btn-label" id="view-toggle-label">Line-Up View</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btn-play-toggle" aria-pressed="true" title="Pause or play planet orbits">
+        <span class="btn-icon" id="play-toggle-icon" aria-hidden="true">⏸️</span>
+        <span class="btn-label" id="play-toggle-label">Pause</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btn-orbit-speed" title="Change how fast planets orbit">
+        <span class="btn-icon" id="orbit-speed-icon" aria-hidden="true">🚀</span>
+        <span class="btn-label" id="orbit-speed-label">Normal</span>
+      </button>
+
+      <button type="button" class="ctrl-btn is-on" id="btn-autoread" aria-pressed="true" title="Automatically read facts aloud when you tap a planet">
+        <span class="btn-icon" id="autoread-icon" aria-hidden="true">🔊</span>
+        <span class="btn-label" id="autoread-label">Auto-Read ON</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btn-voice-speed" aria-pressed="false" title="Switch between normal and slow reading voice">
+        <span class="btn-icon" id="voice-speed-icon" aria-hidden="true">🗣️</span>
+        <span class="btn-label" id="voice-speed-label">Normal Voice</span>
+      </button>
+
+      <button type="button" class="ctrl-btn ctrl-btn-quiz" id="btn-quiz" aria-pressed="false" title="Play the Guess Who space game">
+        <span class="btn-icon" aria-hidden="true">🎯</span>
+        <span class="btn-label" id="quiz-btn-label">Guess Who?</span>
+      </button>
+    </div>
+  </header>
+
+  <section id="quiz-banner" class="quiz-banner" hidden role="region" aria-label="Space guessing quiz">
+    <div class="quiz-banner-inner">
+      <div class="quiz-status">
+        <span class="quiz-badge" id="quiz-score">🌟 Score: 0</span>
+        <span class="quiz-progress" id="quiz-progress">Riddle 1 of 10</span>
+      </div>
+      <p class="quiz-clue" id="quiz-clue">Tap the planet that matches the clue!</p>
+      <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+      <div class="quiz-actions">
+        <button type="button" class="action-btn action-btn-primary" id="btn-quiz-hear">
+          <span aria-hidden="true">🔊</span> Hear Clue Again
+        </button>
+        <button type="button" class="action-btn action-btn-secondary" id="btn-quiz-exit">
+          <span aria-hidden="true">✖️</span> Exit Quiz
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main id="stage" class="stage">
+    <section id="orbit-view" class="orbit-view" aria-label="Interactive 3D Solar System">
+      <div class="view-3d-hint" aria-hidden="true">Drag to rotate 3D • Pinch/scroll to zoom • Tap any planet!</div>
+      <canvas id="solar-3d-canvas" class="solar-3d-canvas" role="img" aria-label="Interactive 3D solar system with spinning planets orbiting the Sun. Drag to rotate the 3D view or tap any planet, Sun, or Moon to learn."></canvas>
+      <div class="view-3d-controls" role="group" aria-label="3D camera controls">
+        <button type="button" class="cam-btn" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">＋</button>
+        <button type="button" class="cam-btn" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">－</button>
+        <button type="button" class="cam-btn cam-btn-reset" id="btn-reset-3d" aria-label="Reset 3D view" title="Reset 3D view">↻ Reset</button>
+      </div>
+    </section>
+
+    <section id="lineup-view" class="lineup-view" hidden aria-label="Planets lined up in order from the Sun">
+      <p class="lineup-hint">Tap any card to explore and hear fun facts!</p>
+      <div id="lineup-grid" class="lineup-grid"></div>
+    </section>
+
+    <p id="speech-notice" class="speech-notice" hidden role="status">
+      Audio reading isn't available in this browser, so you can read the fun facts on screen!
+    </p>
+  </main>
+
+  <nav class="planet-dock" aria-label="Quick picker for the Sun, Moon, and planets">
+    <div id="dock-list" class="dock-list"></div>
+  </nav>
+
+  <!-- Accessible Info Modal -->
+  <div id="info-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card" id="modal-card" tabindex="-1">
+      <div class="modal-top">
+        <div class="modal-badges">
+          <span class="type-badge" id="modal-type">Planet</span>
+          <span class="explored-badge" id="modal-explored">⭐ Explored!</span>
+        </div>
+        <button type="button" class="close-btn" id="btn-modal-close" aria-label="Close planet info">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <div class="modal-hero">
+        <div class="modal-planet-art" id="modal-planet-art">
+          <canvas id="modal-3d-canvas" class="modal-3d-canvas" width="136" height="136" aria-hidden="true"></canvas>
+        </div>
+        <div class="modal-title-group">
+          <h2 id="modal-title">Earth</h2>
+          <p class="modal-tagline" id="modal-tagline">Our Wonderful Home Planet</p>
+        </div>
+      </div>
+
+      <div class="audio-bar" id="modal-audio-bar">
+        <button type="button" class="audio-btn audio-btn-main" id="btn-listen-all">
+          <span class="btn-icon" id="listen-all-icon" aria-hidden="true">🔊</span>
+          <span id="listen-all-label">Listen to All</span>
+          <span class="soundwave" id="soundwave" aria-hidden="true" hidden>
+            <span></span><span></span><span></span><span></span>
+          </span>
+        </button>
+        <button type="button" class="audio-btn" id="btn-read-about">
+          <span aria-hidden="true">📖</span> Read About
+        </button>
+        <button type="button" class="audio-btn" id="btn-read-fact">
+          <span aria-hidden="true">✨</span> Read Fun Fact
+        </button>
+      </div>
+
+      <div class="info-cards">
+        <article class="info-card info-card-about" id="about-card">
+          <div class="card-heading">
+            <span aria-hidden="true">📖</span>
+            <h3>About Me</h3>
+          </div>
+          <p id="modal-about" class="card-text"></p>
+        </article>
+
+        <article class="info-card info-card-fact" id="fact-card">
+          <div class="card-heading card-heading-row">
+            <div class="card-heading-title">
+              <span aria-hidden="true">🤩</span>
+              <h3>Fun Fact</h3>
+            </div>
+            <span class="fact-counter" id="fact-counter">1 of 8</span>
+          </div>
+          <p id="modal-fact" class="card-text"></p>
+          <button type="button" class="next-fact-btn" id="btn-next-fact">
+            <span aria-hidden="true">✨</span> Another Fun Fact!
+          </button>
+        </article>
+      </div>
+
+      <div class="stats-grid" id="stats-grid" aria-label="Quick facts"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="nav-btn" id="btn-prev-body">
+          <span aria-hidden="true">⬅️</span>
+          <span id="prev-body-label">Previous</span>
+        </button>
+        <button type="button" class="nav-btn nav-btn-next" id="btn-next-body">
+          <span id="next-body-label">Next</span>
+          <span aria-hidden="true">➡️</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- All 10 Explored Celebration -->
+  <div id="celebration" class="celebration" hidden role="status" aria-live="polite">
+    <div class="celebration-confetti" aria-hidden="true">
+      <span>⭐</span><span>🎉</span><span>🪐</span><span>✨</span><span>🚀</span><span>🌟</span>
+    </div>
+    <div class="celebration-box">
+      <div class="celebration-emoji" aria-hidden="true">🏆</div>
+      <h2>Super Space Explorer!</h2>
+      <p>Hooray! You explored the Sun, the Moon, and all 8 planets!</p>
+      <button type="button" class="action-btn action-btn-primary" id="btn-celebration-close">
+        Keep Exploring!
+      </button>
+    </div>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="solar3d.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
